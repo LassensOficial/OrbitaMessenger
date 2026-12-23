@@ -1,0 +1,1 @@
+public record QueryCreateChat(List<int> UsersIdInChat, string ChatName, bool IsGroup, byte[]? ChatImage);

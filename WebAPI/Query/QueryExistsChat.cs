@@ -1,0 +1,1 @@
+public record QeuryExistsChat(List<int> UsersIdInChat);

@@ -1,0 +1,357 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+.auth-viewport {
+    position: relative;
+    min-height: 100vh;
+    width: 100vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at 50% 45%, #111424 0%, #090a10 78%);
+    color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    overflow: hidden;
+}
+
+.auth-bg-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.orbit-spin-slow {
+    animation: orbitaRotate 90s linear infinite;
+    will-change: transform;
+}
+
+.orbit-spin-reverse {
+    animation: orbitaRotateReverse 120s linear infinite;
+    will-change: transform;
+}
+
+@keyframes orbitaRotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes orbitaRotateReverse {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+}
+
+.auth-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 400px;
+    background: rgba(14, 16, 24, 0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    padding: 32px 28px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.brand-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(139, 92, 246, 0.12);
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    margin-bottom: 14px;
+}
+
+.brand-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #e9d5ff;
+    letter-spacing: -0.2px;
+}
+
+.auth-heading {
+    font-size: 22px;
+    font-weight: 700;
+    color: #f8fafc;
+    letter-spacing: -0.4px;
+    margin-bottom: 6px;
+    outline: none !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.auth-heading:focus {
+    outline: none !important;
+}
+
+.auth-subtitle {
+    font-size: 13.5px;
+    color: #8b95a5;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.input-group label {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #cbd5e1;
+}
+
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+    padding: 0 12px;
+    height: 44px;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.input-wrapper:focus-within {
+    background: rgba(255, 255, 255, 0.055);
+    border-color: rgba(139, 92, 246, 0.55);
+}
+
+.input-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 600;
+    margin-right: 10px;
+    user-select: none;
+}
+
+.input-wrapper input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #f8fafc;
+    font-size: 14px;
+}
+
+.input-wrapper input::placeholder {
+    color: #475569;
+}
+
+/* Убираем белый фон браузерного автозаполнения */
+.input-wrapper input:-webkit-autofill,
+.input-wrapper input:-webkit-autofill:hover,
+.input-wrapper input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #f8fafc;
+    -webkit-box-shadow: 0 0 0 1000px #131622 inset;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+.toggle-pass-btn {
+    background: transparent;
+    border: none;
+    color: #8b95a5;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: color 0.15s;
+}
+
+.toggle-pass-btn:hover {
+    color: #e2e8f0;
+}
+
+.error-banner {
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    line-height: 1.4;
+}
+
+.btn-submit {
+    margin-top: 4px;
+    height: 44px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #6d28d9, #8b5cf6);
+    color: #ffffff;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 8px 24px rgba(109, 40, 217, 0.3);
+    transition: opacity 0.15s, transform 0.1s;
+}
+
+.btn-submit:hover:not(:disabled) {
+    opacity: 0.94;
+}
+
+.btn-submit:active:not(:disabled) {
+    transform: scale(0.985);
+}
+
+.btn-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.loader-ring {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: orbitaRotate 0.7s linear infinite;
+}
+
+.auth-footer {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    text-align: center;
+    font-size: 13px;
+    color: #8b95a5;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+}
+
+.auth-footer a {
+    color: #a78bfa;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+/* Экран успеха */
+.success-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 16px 0 8px;
+}
+
+.success-check-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+
+.progress-track {
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 20px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #7c3aed, #10b981);
+    animation: fillProgress 2s ease-out forwards;
+}
+
+@keyframes fillProgress {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+}
+
+/* ========================
+   MOBILE AUTH ADAPTATION
+   ======================== */
+@media (max-width: 480px) {
+    .auth-viewport {
+        min-height: 100dvh;
+        width: 100%;
+        padding: 16px 14px calc(16px + env(safe-area-inset-bottom));
+        align-items: center;
+        overflow-y: auto;
+    }
+
+    .auth-card {
+        max-width: 100%;
+        padding: 24px 18px;
+        border-radius: 18px;
+    }
+
+    .auth-header {
+        margin-bottom: 18px;
+    }
+
+    .auth-heading {
+        font-size: 20px;
+    }
+
+    .auth-subtitle {
+        font-size: 13px;
+    }
+
+    .auth-form {
+        gap: 14px;
+    }
+
+    .input-wrapper {
+        height: 46px;
+    }
+
+    .input-wrapper input {
+        font-size: 16px; /* Чтобы iOS Safari не зумил страницу при фокусе на поле */
+    }
+
+    .btn-submit {
+        height: 46px;
+        font-size: 15px;
+    }
+
+    .auth-footer {
+        margin-top: 18px;
+        padding-top: 14px;
+    }
+}

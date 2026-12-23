@@ -1,0 +1,356 @@
+@using System.Net.Http.Json
+
+<div class="orbita-profile-overlay" @onclick="CloseProfile">
+    <div class="orbita-profile-card" @onclick:stopPropagation="true">
+        <div class="profile-cover">
+            <svg class="cover-orbita-svg" viewBox="0 0 380 140" fill="none" xmlns="http://www.w3.org/2000/svg"
+                 preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                    <radialGradient id="coverGlow" cx="50%" cy="20%" r="75%">
+                        <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.35" />
+                        <stop offset="55%" stop-color="#6d28d9" stop-opacity="0.12" />
+                        <stop offset="100%" stop-color="#0f111c" stop-opacity="0" />
+                    </radialGradient>
+                </defs>
+                <rect width="380" height="140" fill="url(#coverGlow)" />
+                <g stroke="#e9d5ff" stroke-opacity="0.16" stroke-width="0.9">
+                    <circle cx="190" cy="115" r="68" />
+                    <circle cx="190" cy="115" r="108" stroke-dasharray="3 6" />
+                    <circle cx="190" cy="115" r="148" />
+                    <ellipse cx="190" cy="115" rx="165" ry="52" transform="rotate(-14 190 115)" stroke-dasharray="2 5" />
+                </g>
+                <g fill="#f3e8ff" fill-opacity="0.45">
+                    <circle cx="52" cy="34" r="1.4" />
+                    <circle cx="96" cy="68" r="1" />
+                    <circle cx="318" cy="30" r="1.6" />
+                    <circle cx="284" cy="76" r="1.1" />
+                    <circle cx="142" cy="24" r="1.2" />
+                    <circle cx="242" cy="22" r="1.3" />
+                    <path d="M74 48 L75.3 52.2 L79.5 53.5 L75.3 54.8 L74 59 L72.7 54.8 L68.5 53.5 L72.7 52.2 Z" />
+                    <path d="M312 56 L313.1 59.4 L316.5 60.5 L313.1 61.6 L312 65 L310.9 61.6 L307.5 60.5 L310.9 59.4 Z" />
+                </g>
+            </svg>
+
+            <div class="cover-top-bar">
+                <span class="cover-badge">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <circle cx="12" cy="12" r="3.5" fill="currentColor" />
+                        <ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-28 12 12)" />
+                    </svg>
+                    <span>Профиль Орбиты</span>
+                </span>
+
+                <button type="button" class="close-btn" @onclick="CloseProfile" title="Закрыть">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="profile-body">
+            <div class="avatar-wrapper">
+                <div class="avatar-ring">
+                    <div class="avatar">
+                        @if (CurrentUserProfile?.UserImage is { Length: > 0 })
+                        {
+                            <img src="@GetAvatarSrc()" alt="@CurrentUserProfile.UserName" />
+                        }
+                        else
+                        {
+                            <span>@GetInitials()</span>
+                        }
+                    </div>
+                </div>
+
+                @if (IsOnline)
+                {
+                    <span class="online-indicator" title="В сети"></span>
+                }
+            </div>
+
+            <div class="identity-block">
+                <h2 class="nickname">
+                    @(string.IsNullOrWhiteSpace(CurrentUserProfile?.UserName) ? "Загрузка..." : CurrentUserProfile.UserName)
+                </h2>
+
+                <div class="status">
+                    @if (IsOnline)
+                    {
+                        <span class="online">
+                            <span class="status-dot"></span>
+                            в сети
+                        </span>
+                    }
+                    else if (!string.IsNullOrEmpty(LastSeenText))
+                    {
+                        <span class="last-seen">@LastSeenText</span>
+                    }
+                </div>
+            </div>
+
+            <div class="quick-actions-row">
+                @if (TargetUserId != User.UserId)
+                {
+                    <button type="button" class="action-tile primary" @onclick="OpenChat">
+                        <div class="action-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                            </svg>
+                        </div>
+                        <span>Написать</span>
+                    </button>
+                }
+
+                <button type="button" class="action-tile" @onclick="ToggleMuteLocal">
+                    <div class="action-icon">
+                        @if (_isMutedLocal)
+                        {
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                                <path d="M18.63 13A17.89 17.89 0 0 1 18 8" />
+                                <path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14" />
+                                <path d="M18 8a6 6 0 0 0-9.33-5" />
+                                <line x1="1" y1="1" x2="23" y2="23" />
+                            </svg>
+                        }
+                        else
+                        {
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                            </svg>
+                        }
+                    </div>
+                    <span>@(_isMutedLocal ? "Без звука" : "Звук")</span>
+                </button>
+
+                @if (!string.IsNullOrWhiteSpace(CurrentUserProfile?.UserTag))
+                {
+                    <button type="button" class="action-tile" @onclick="CopyTagHint">
+                        <div class="action-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" />
+                            </svg>
+                        </div>
+                        <span>@(_tagCopied ? "Скопировано" : "Тег")</span>
+                    </button>
+                }
+            </div>
+
+            <div class="tg-info-section">
+                @if (!string.IsNullOrWhiteSpace(CurrentUserProfile?.UserTag))
+                {
+                    <div class="tg-info-item" @onclick="CopyTagHint" title="Нажмите, чтобы выделить тег">
+                        <div class="tg-info-icon">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" />
+                            </svg>
+                        </div>
+                        <div class="tg-info-content">
+                            <div class="tg-info-value tag-highlight">@CurrentUserProfile.UserTag</div>
+                            <div class="tg-info-label">Имя пользователя</div>
+                        </div>
+                        @if (_tagCopied)
+                        {
+                            <span class="copied-pill">✓</span>
+                        }
+                    </div>
+                }
+
+                <div class="tg-info-item">
+                    <div class="tg-info-icon">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="16" rx="3" />
+                            <line x1="7" y1="9" x2="17" y2="9" />
+                            <line x1="7" y1="14" x2="13" y2="14" />
+                        </svg>
+                    </div>
+                    <div class="tg-info-content">
+                        <div class="tg-info-value">#@(CurrentUserProfile?.UserId ?? TargetUserId)</div>
+                        <div class="tg-info-label">ID в системе Орбита</div>
+                    </div>
+                </div>
+
+                <div class="tg-info-item">
+                    <div class="tg-info-icon">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
+                        </svg>
+                    </div>
+                    <div class="tg-info-content">
+                        <div class="tg-info-value">@(IsOnline ? "Активен сейчас" : (string.IsNullOrEmpty(LastSeenText) ? "Недавно" : LastSeenText))</div>
+                        <div class="tg-info-label">Статус активности</div>
+                    </div>
+                </div>
+            </div>
+
+            @if (TargetUserId != User.UserId)
+            {
+                <button type="button" class="chat-btn" @onclick="OpenChat">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13" />
+                        <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                    </svg>
+                    <span>Написать сообщение</span>
+                </button>
+            }
+            else
+            {
+                <div class="self-profile-note">
+                    <span>Это ваш профиль в мессенджере «Орбита»</span>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public int TargetUserId { get; set; }
+    [Parameter] public Func<int, Task<byte[]?>>? OnLoadAvatarBytes { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback<int> OnStartChat { get; set; }
+
+    private UserProfile CurrentUserProfile { get; set; } = new();
+    private bool IsOnline { get; set; }
+    private string LastSeenText { get; set; } = string.Empty;
+
+    private byte[]? _cachedAvatarBytesRef;
+    private string? _cachedAvatarSrc;
+    private bool _isMutedLocal = false;
+    private bool _tagCopied = false;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _tagCopied = false;
+        _cachedAvatarBytesRef = null;
+        _cachedAvatarSrc = null;
+
+        int idToLoad = TargetUserId;
+        CurrentUserProfile = await GetUserProfile(idToLoad);
+
+        if ((CurrentUserProfile.UserId ?? 0) == 0)
+        {
+            CurrentUserProfile.UserId = idToLoad;
+        }
+
+        UpdateOnlineStatusDisplay(CurrentUserProfile.TimeLastOnline);
+
+        if ((CurrentUserProfile.UserImage == null || CurrentUserProfile.UserImage.Length == 0) &&
+            idToLoad > 0 &&
+            OnLoadAvatarBytes != null)
+        {
+            try
+            {
+                var avatarBytes = await OnLoadAvatarBytes(idToLoad);
+                if (avatarBytes != null && avatarBytes.Length > 0)
+                {
+                    CurrentUserProfile.UserImage = avatarBytes;
+                }
+            }
+            catch
+            {
+            }
+        }
+    }
+
+    private void UpdateOnlineStatusDisplay(DateTime rawUtc)
+    {
+        if (rawUtc == default)
+        {
+            IsOnline = false;
+            LastSeenText = "не в сети";
+            return;
+        }
+
+        var lastOnlineUtc = DateTime.SpecifyKind(rawUtc, DateTimeKind.Utc);
+        var diff = DateTime.UtcNow - lastOnlineUtc;
+
+        if (diff.TotalSeconds <= 12)
+        {
+            IsOnline = true;
+            LastSeenText = string.Empty;
+        }
+        else
+        {
+            IsOnline = false;
+            var localTime = lastOnlineUtc.ToLocalTime();
+            var nowLocal = DateTime.Now;
+
+            if (localTime.Date == nowLocal.Date)
+            {
+                LastSeenText = $"был(а) в сети сегодня в {localTime:HH:mm}";
+            }
+            else if (localTime.Date == nowLocal.AddDays(-1).Date)
+            {
+                LastSeenText = $"был(а) в сети вчера в {localTime:HH:mm}";
+            }
+            else
+            {
+                LastSeenText = $"был(а) в сети {localTime:dd.MM.yyyy в HH:mm}";
+            }
+        }
+    }
+
+    private string GetAvatarSrc()
+    {
+        var bytes = CurrentUserProfile?.UserImage;
+        if (bytes == null || bytes.Length == 0)
+            return string.Empty;
+
+        if (!ReferenceEquals(_cachedAvatarBytesRef, bytes) || _cachedAvatarSrc == null)
+        {
+            _cachedAvatarBytesRef = bytes;
+            _cachedAvatarSrc = $"data:image/png;base64,{Convert.ToBase64String(bytes)}";
+        }
+
+        return _cachedAvatarSrc;
+    }
+
+    private string GetInitials()
+    {
+        var name = CurrentUserProfile?.UserName;
+        if (string.IsNullOrWhiteSpace(name)) return "?";
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length >= 2
+            ? $"{parts[0][0]}{parts[1][0]}".ToUpper()
+            : name.Substring(0, Math.Min(2, name.Length)).ToUpper();
+    }
+
+    private void ToggleMuteLocal()
+    {
+        _isMutedLocal = !_isMutedLocal;
+    }
+
+    private async Task CopyTagHint()
+    {
+        _tagCopied = true;
+        StateHasChanged();
+        await Task.Delay(1800);
+        _tagCopied = false;
+    }
+
+    private async Task CloseProfile()
+    {
+        await OnClose.InvokeAsync();
+    }
+
+    private async Task OpenChat()
+    {
+        int userId = CurrentUserProfile?.UserId is > 0 ? CurrentUserProfile.UserId.Value : TargetUserId;
+        await OnStartChat.InvokeAsync(userId);
+    }
+}

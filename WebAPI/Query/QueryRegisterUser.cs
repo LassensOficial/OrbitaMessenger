@@ -1,0 +1,1 @@
+public record QueryRegisterUser(string UserName, string UserTag, string UserPassword);

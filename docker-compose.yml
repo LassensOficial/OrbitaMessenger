@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: orbita-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: social_network_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d social_network_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: WebAPI/Dockerfile
+    container_name: orbita-api
+    restart: unless-stopped
+    ports:
+      - "3000:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__VPS: "Host=db;Port=5432;Database=social_network_db;Username=postgres;Password=${DB_PASSWORD}"
+
+  client:
+    build:
+      context: .
+      dockerfile: DotNetMessenger.BlazorClient/Dockerfile
+    container_name: orbita-client
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "2000:80"
+
+volumes:
+  postgres_data:

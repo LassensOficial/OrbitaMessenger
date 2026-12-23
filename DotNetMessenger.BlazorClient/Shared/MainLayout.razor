@@ -1,0 +1,78 @@
+@inherits LayoutComponentBase
+@inject HttpClient HttpClient
+@implements IDisposable
+
+<div class="orbita-layout">
+    @Body
+</div>
+
+<style>
+    html,
+    body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #0b0c12;
+        color: #f3f4f8;
+        font-family: 'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+        overflow: hidden;
+    }
+
+    .orbita-layout {
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+</style>
+
+@code
+{
+    private readonly CancellationTokenSource _cts = new();
+
+    private readonly ConnectOptions _options;
+
+    protected override void OnInitialized()
+    {
+        // Запускаем в фоне БЕЗ await, чтобы не блокировать отрисовку @Body
+        _ = UpdateOnlineStatusAsync(_cts.Token);
+    }
+
+    private async Task UpdateOnlineStatusAsync(CancellationToken token)
+    {
+        try
+        {
+            while (!token.IsCancellationRequested)
+            {
+                if (!string.IsNullOrEmpty(User.UserSessionKey))
+                {
+                    try
+                    {
+                        var encodedKey = Uri.EscapeDataString(User.UserSessionKey);
+                        var url = $"http://localhost:5230/api/onlineStatus/updateUserStatus/{encodedKey}";
+                        await HttpClient.PutAsync(url, null, token);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        Console.WriteLine($"Ошибка пинга онлайна: {ex.Message}");
+                    }
+                }
+
+                // Обязательно с await и передачей token!
+                await Task.Delay(5500, token);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Нормальное завершение при закрытии вкладки
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

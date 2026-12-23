@@ -1,0 +1,1 @@
+public record QueryGetAllMessagesInChat(string UserSessionKey, int ChatId, int UserId);
